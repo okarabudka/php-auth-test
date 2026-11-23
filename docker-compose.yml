@@ -1,0 +1,36 @@
+services:
+  app:
+    build: ./docker
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./:/var/www
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-auth_test}
+      DB_USER: ${DB_USER:-auth_test}
+      DB_PASSWORD: ${DB_PASSWORD:-auth_test}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.4
+    ports:
+      - "${DB_PORT:-3307}:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+      MARIADB_DATABASE: ${DB_NAME:-auth_test}
+      MARIADB_USER: ${DB_USER:-auth_test}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-auth_test}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+      start_period: 10s
+
+volumes:
+  db-data:
