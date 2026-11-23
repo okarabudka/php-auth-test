@@ -1,0 +1,24 @@
+{
+    "name": "okarabudka/php-auth-test",
+    "type": "project",
+    "description": "Ajax registration and login module from 2017, refactored step by step to current PHP security and code standards.",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Oleksandr Karabudka",
+            "email": "sanyakarabudka@gmail.com"
+        }
+    ],
+    "require": {
+        "php": "^8.5",
+        "ext-pdo": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Okarabudka\\AuthModule\\": "src/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
