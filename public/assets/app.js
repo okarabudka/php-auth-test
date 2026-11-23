@@ -19,12 +19,12 @@ document.querySelectorAll('form[data-ajax]').forEach((form) => {
             const result = await response.json();
 
             if (result.status === 'ok') {
-                window.location.assign(result.data?.redirect ?? '/');
+                window.location.assign(result.redirect ?? '/');
                 return;
             }
-            showError(form, result.code, result.message);
+            showErrors(form, result.message, result.errors ?? {});
         } catch {
-            showError(form, 'main', 'Something went wrong. Please try again.');
+            showErrors(form, 'Something went wrong. Please try again.', {});
         } finally {
             button.disabled = false;
         }
@@ -36,15 +36,16 @@ function clearErrors(form) {
     form.querySelectorAll('[aria-invalid]').forEach((field) => field.removeAttribute('aria-invalid'));
 }
 
-function showError(form, fieldName, message) {
+function showErrors(form, message, errors) {
     const alert = form.querySelector('[data-role="error"]');
+    const fieldMessages = Object.values(errors);
     // textContent, never innerHTML: messages can contain user input such as the username.
-    alert.textContent = message;
+    alert.textContent = fieldMessages.length > 0 ? fieldMessages.join(' ') : message;
     alert.hidden = false;
 
-    const field = fieldName ? form.elements.namedItem(fieldName) : null;
-    if (field instanceof HTMLInputElement) {
-        field.setAttribute('aria-invalid', 'true');
-        field.focus();
-    }
+    const fields = Object.keys(errors)
+        .map((name) => form.elements.namedItem(name))
+        .filter((field) => field instanceof HTMLInputElement);
+    fields.forEach((field) => field.setAttribute('aria-invalid', 'true'));
+    fields[0]?.focus();
 }

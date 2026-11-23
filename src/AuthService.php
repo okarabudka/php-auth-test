@@ -23,10 +23,26 @@ final readonly class AuthService
         return $this->users->add($username, $this->hasher->hash($password));
     }
 
+    /**
+     * Every failed path costs one Argon2id operation, like a wrong password for a migrated user does, so the
+     * response time does not tell whether a username exists or still has a 2017 hash.
+     */
     public function authenticate(string $username, #[\SensitiveParameter] string $password): ?User
     {
         $user = $this->users->findByUsername($username);
-        if ($user === null || !$this->verify($user, $password)) {
+        if ($user === null) {
+            $this->hasher->hash($password);
+
+            return null;
+        }
+
+        if ($user->legacySalt !== null) {
+            if (!$this->legacyHasher->verify($password, $user->passwordHash, $user->legacySalt)) {
+                $this->hasher->hash($password);
+
+                return null;
+            }
+        } elseif (!$this->hasher->verify($password, $user->passwordHash)) {
             return null;
         }
 
@@ -37,14 +53,5 @@ final readonly class AuthService
         }
 
         return $user;
-    }
-
-    private function verify(User $user, #[\SensitiveParameter] string $password): bool
-    {
-        if ($user->legacySalt !== null) {
-            return $this->legacyHasher->verify($password, $user->passwordHash, $user->legacySalt);
-        }
-
-        return $this->hasher->verify($password, $user->passwordHash);
     }
 }
