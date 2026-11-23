@@ -1,12 +1,10 @@
 <?php
 
-if (!empty($_COOKIE['sid'])) {
-    // check session id in cookies
-    session_id($_COOKIE['sid']);
-}
+declare(strict_types=1);
 
-session_start();
 require_once __DIR__ . '/../vendor/autoload.php';
+
+$session = Okarabudka\AuthModule\Http\Session::start();
 
 ?><!DOCTYPE html>
 <html>
@@ -22,7 +20,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 <div class="container">
 
-    <?php if (\Okarabudka\AuthModule\User::isAuthorized()): ?>
+    <?php if ($session->userId() !== null): ?>
 
         <h1>Your are welcome!</h1>
 

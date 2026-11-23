@@ -1,20 +1,10 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: User
- * Date: 04.02.2017
- * Time: 15:52
- */
-?>
 
-<?php
+declare(strict_types=1);
 
-if (!empty($_COOKIE['sid'])) {
-    // check session id in cookies
-    session_id($_COOKIE['sid']);
-}
-session_start();
 require_once __DIR__ . '/../vendor/autoload.php';
+
+$session = Okarabudka\AuthModule\Http\Session::start();
 
 ?><!DOCTYPE html>
 <html>
@@ -30,7 +20,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 <div class="container">
 
-    <?php if (\Okarabudka\AuthModule\User::isAuthorized()): ?>
+    <?php if ($session->userId() !== null): ?>
 
         <h1>Your are already registered!</h1>
 
