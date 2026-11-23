@@ -8,6 +8,7 @@ final class Session
 {
     private const string NAME = 'auth_session';
     private const string USER_ID = 'user_id';
+    private const string USERNAME = 'username';
     private const string CSRF_TOKEN = 'csrf_token';
 
     /**
@@ -35,12 +36,20 @@ final class Session
         return is_int($userId) ? $userId : null;
     }
 
-    public function logIn(int $userId): void
+    public function username(): ?string
+    {
+        $username = $_SESSION[self::USERNAME] ?? null;
+
+        return is_string($username) ? $username : null;
+    }
+
+    public function logIn(int $userId, string $username): void
     {
         // A new id and CSRF token on every privilege change: values seen before login are worthless afterwards.
         $this->regenerateId();
         unset($_SESSION[self::CSRF_TOKEN]);
         $_SESSION[self::USER_ID] = $userId;
+        $_SESSION[self::USERNAME] = $username;
     }
 
     public function logOut(): void
