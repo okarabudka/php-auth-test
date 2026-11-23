@@ -8,5 +8,13 @@ if (!empty($_COOKIE['sid'])) {
 }
 session_start();
 
-$ajaxRequest = new Okarabudka\AuthModule\Http\AuthorizationAjaxRequest($_REQUEST);
-$ajaxRequest->showResponse();
+try {
+    $db = Okarabudka\AuthModule\DatabaseConfig::fromEnvironment()->createPdo();
+    $ajaxRequest = new Okarabudka\AuthModule\Http\AuthorizationAjaxRequest($_REQUEST, $db);
+    $ajaxRequest->showResponse();
+} catch (Throwable $e) {
+    error_log((string) $e);
+    http_response_code(500);
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode(['status' => 'err', 'code' => 'main', 'message' => 'Internal error, please try again later.']);
+}

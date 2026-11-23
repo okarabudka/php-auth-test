@@ -17,26 +17,11 @@ class User
     private $db;
     private $user_id;
 
-    private $db_host;
-    private $db_name;
-    private $db_user;
-    private $db_pass;
-
     private $is_authorized = false;
 
-    public function __construct($username = null, $password = null)
+    public function __construct(\PDO $db)
     {
-        $this->username = $username;
-        $this->db_host = getenv('DB_HOST') ?: 'localhost';
-        $this->db_name = getenv('DB_NAME') ?: 'auth_test';
-        $this->db_user = getenv('DB_USER') ?: 'root';
-        $this->db_pass = getenv('DB_PASSWORD') ?: '';
-        $this->connectDb($this->db_name, $this->db_user, $this->db_pass, $this->db_host);
-    }
-
-    public function __destruct()
-    {
-        $this->db = null;
+        $this->db = $db;
     }
 
     public static function isAuthorized()
@@ -141,41 +126,13 @@ class User
         $hashes = $this->passwordHash($password);
         $sth = $this->db->prepare($query);
 
-        try {
-            $this->db->beginTransaction();
-            $result = $sth->execute(
-                array(
-                    ':username' => $username,
-                    ':password' => $hashes['hash'],
-                    ':salt' => $hashes['salt'],
-                )
-            );
-            $this->db->commit();
-        } catch (\PDOException $e) {
-            $this->db->rollback();
-            echo "Database error: " . $e->getMessage();
-            die();
-        }
-
-        if (!$result) {
-            $info = $sth->errorInfo();
-            printf("Database error %d %s", $info[1], $info[2]);
-            die();
-        } 
-
-        return $result;
-    }
-
-    public function connectdb($db_name, $db_user, $db_pass, $db_host = "localhost")
-    {
-        try {
-            $this->db = new \pdo("mysql:host=$db_host;dbname=$db_name", $db_user, $db_pass);
-        } catch (\pdoexception $e) {
-            echo "database error: " . $e->getmessage();
-            die();
-        }
-        $this->db->query('set names utf8');
-
-        return $this;
+        // PDO throws on failure; the error is logged by the endpoint instead of being echoed to the client.
+        return $sth->execute(
+            array(
+                ':username' => $username,
+                ':password' => $hashes['hash'],
+                ':salt' => $hashes['salt'],
+            )
+        );
     }
 }
