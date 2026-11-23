@@ -43,8 +43,16 @@ final readonly class Request
 
     public function string(string $name): string
     {
+        return trim($this->password($name));
+    }
+
+    /**
+     * Untrimmed: spaces are a valid part of a password.
+     */
+    public function password(string $name): string
+    {
         $value = $this->params[$name] ?? '';
 
-        return is_string($value) ? trim($value) : '';
+        return is_string($value) ? $value : '';
     }
 }

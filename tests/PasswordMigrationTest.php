@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Okarabudka\AuthModule\Tests;
 
 use Okarabudka\AuthModule\AuthService;
+use Okarabudka\AuthModule\Password\Argon2idPasswordHasher;
 use Okarabudka\AuthModule\Password\LegacyPasswordHasher;
-use Okarabudka\AuthModule\Password\PasswordHasher;
 use Okarabudka\AuthModule\User;
 use Okarabudka\AuthModule\UserRepository;
 use PHPUnit\Framework\TestCase;
@@ -23,7 +23,7 @@ final class PasswordMigrationTest extends TestCase
     protected function setUp(): void
     {
         $this->users = new UserRepository(TestDatabase::create());
-        $this->auth = new AuthService($this->users, new PasswordHasher(), new LegacyPasswordHasher());
+        $this->auth = new AuthService($this->users, new Argon2idPasswordHasher(), new LegacyPasswordHasher());
     }
 
     public function testLegacyHashIsReplacedByArgon2idOnTheFirstSuccessfulLogin(): void
