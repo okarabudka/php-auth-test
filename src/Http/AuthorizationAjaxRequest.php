@@ -6,14 +6,9 @@
  * Time: 15:52
  */
 
-include './classes/Auth.class.php';
-include './classes/AjaxRequest.class.php';
+namespace Okarabudka\AuthModule\Http;
 
-if (!empty($_COOKIE['sid'])) {
-    // check session id in cookies
-    session_id($_COOKIE['sid']);
-}
-session_start();
+use Okarabudka\AuthModule\User;
 
 class AuthorizationAjaxRequest extends AjaxRequest
 {
@@ -48,7 +43,7 @@ class AuthorizationAjaxRequest extends AjaxRequest
             return;
         }
 
-        $user = new Auth\User();
+        $user = new User();
         $auth_result = $user->authorize($username, $password, $remember);
 
         if (!$auth_result) {
@@ -73,7 +68,7 @@ class AuthorizationAjaxRequest extends AjaxRequest
 
         setcookie("sid", "");
 
-        $user = new Auth\User();
+        $user = new User();
         $user->logout();
 
         $this->setResponse("redirect", ".");
@@ -116,7 +111,7 @@ class AuthorizationAjaxRequest extends AjaxRequest
             return;
         }
 
-        $user = new Auth\User();
+        $user = new User();
 
         try {
             $new_user_id = $user->create($username, $password1);
@@ -131,7 +126,3 @@ class AuthorizationAjaxRequest extends AjaxRequest
         $this->status = "ok";
     }
 }
-
-$ajaxRequest = new AuthorizationAjaxRequest($_REQUEST);
-$ajaxRequest->showResponse();
-

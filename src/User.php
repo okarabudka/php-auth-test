@@ -8,7 +8,7 @@
 /*
  * Обертка для работы с пользователями
 */
-namespace Auth;
+namespace Okarabudka\AuthModule;
 
 class User
 {

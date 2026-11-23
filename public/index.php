@@ -1,26 +1,18 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: User
- * Date: 04.02.2017
- * Time: 15:52
- */
-?>
-
-<?php
 
 if (!empty($_COOKIE['sid'])) {
     // check session id in cookies
     session_id($_COOKIE['sid']);
 }
+
 session_start();
-require_once './classes/Auth.class.php';
+require_once __DIR__ . '/../vendor/autoload.php';
 
 ?><!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8">
-    <title>PHP Ajax Registration</title>
+    <title>PHP Ajax Authorization</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="./vendor/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="./css/style.css">
@@ -30,9 +22,9 @@ require_once './classes/Auth.class.php';
 
 <div class="container">
 
-    <?php if (Auth\User::isAuthorized()): ?>
+    <?php if (\Okarabudka\AuthModule\User::isAuthorized()): ?>
 
-        <h1>Your are already registered!</h1>
+        <h1>Your are welcome!</h1>
 
         <form class="ajax" method="post" action="./ajax.php">
             <input type="hidden" name="act" value="logout">
@@ -46,14 +38,17 @@ require_once './classes/Auth.class.php';
         <form class="form-signin ajax" method="post" action="./ajax.php">
             <div class="main-error alert alert-error hide"></div>
 
-            <h2 class="form-signin-heading">Please sign up</h2>
+            <h2 class="form-signin-heading">Please sign in</h2>
             <input name="username" type="text" class="input-block-level" placeholder="Username" autofocus>
-            <input name="password1" type="password" class="input-block-level" placeholder="Password">
-            <input name="password2" type="password" class="input-block-level" placeholder="Confirm password">
-            <input type="hidden" name="act" value="register">
-            <button class="btn btn-large btn-primary" type="submit">Register</button>
+            <input name="password" type="password" class="input-block-level" placeholder="Password">
+            <label class="checkbox">
+                <input name="remember-me" type="checkbox" value="remember-me" checked> Remember me
+            </label>
+            <input type="hidden" name="act" value="login">
+            <button class="btn btn-large btn-primary" type="submit">Sign in</button>
+
             <div class="alert alert-info" style="margin-top:15px;">
-                <p>Already have account? <a href="/">Sign In.</a>
+                <p>Not have an account? <a href="/register.php">Register it.</a>
             </div>
         </form>
 

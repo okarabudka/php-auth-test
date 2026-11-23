@@ -8,6 +8,7 @@
 /*
  * Обертка для работы с Ajax-запросами
 */
+namespace Okarabudka\AuthModule\Http;
 
 class AjaxRequest
 {

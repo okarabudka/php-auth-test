@@ -15,8 +15,9 @@ help: ## Show this help
 env: ## Create .env from .env.example (skipped if present)
 	@test -f .env || cp .env.example .env
 
-up: env ## Build and start containers, migrate and seed the demo user
+up: env ## Build and start containers, install dependencies, migrate and seed the demo user
 	$(COMPOSE) up -d --build --wait
+	$(EXEC) composer install --no-interaction
 	@$(MAKE) --no-print-directory migrate seed
 	@echo "App: http://localhost:$$(sed -n 's/^HTTP_PORT=//p' .env)"
 
