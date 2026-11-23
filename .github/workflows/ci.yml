@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: composer:v2
+      - run: composer validate --strict
+      - run: composer install --no-interaction --no-progress
+      - name: PSR-4 autoloading on a case-sensitive file system
+        run: composer dump-autoload -o --strict-psr
+      - name: Code style
+        run: composer cs
+      - name: Static analysis
+        run: composer stan
+      - name: Tests
+        run: composer test
+
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the stack, install, migrate and seed
+        run: make up
+      - name: Pages respond
+        run: |
+          curl -fsS http://localhost:8080/ | grep -q '<title>Sign in</title>'
+          curl -fsS http://localhost:8080/register.php | grep -q 'name="password2"'
+          curl -fsSI http://localhost:8080/ | grep -qi '^content-security-policy:'
+      - name: Register, log in with CSRF, migrate the 2017 demo hash
+        run: make smoke
+      - if: failure()
+        run: docker compose logs
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
