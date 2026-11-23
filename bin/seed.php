@@ -1,11 +1,18 @@
 <?php
 
-// Creates the demo user with the original 2017 code, so its password is stored in the legacy format.
+declare(strict_types=1);
+
+// Creates the demo user (idempotent).
+
+use Okarabudka\AuthModule\AuthService;
+use Okarabudka\AuthModule\DatabaseConfig;
+use Okarabudka\AuthModule\Password\LegacyPasswordHasher;
+use Okarabudka\AuthModule\UserRepository;
 
 require __DIR__ . '/../vendor/autoload.php';
 
-$user = new Okarabudka\AuthModule\User(Okarabudka\AuthModule\DatabaseConfig::fromEnvironment()->createPdo());
-if ($user->getSalt('demo') === false) {
-    $user->create('demo', 'demo-password');
+$users = new UserRepository(DatabaseConfig::fromEnvironment()->createPdo());
+if ($users->findByUsername('demo') === null) {
+    (new AuthService($users, new LegacyPasswordHasher()))->register('demo', 'demo-password');
     echo "Created demo user\n";
 }

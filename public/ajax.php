@@ -1,20 +1,25 @@
 <?php
 
+declare(strict_types=1);
+
+use Okarabudka\AuthModule\AuthService;
+use Okarabudka\AuthModule\DatabaseConfig;
+use Okarabudka\AuthModule\Http\AuthController;
+use Okarabudka\AuthModule\Http\JsonResponse;
+use Okarabudka\AuthModule\Http\Request;
+use Okarabudka\AuthModule\Http\Session;
+use Okarabudka\AuthModule\Password\LegacyPasswordHasher;
+use Okarabudka\AuthModule\UserRepository;
+
 require_once __DIR__ . '/../vendor/autoload.php';
 
-if (!empty($_COOKIE['sid'])) {
-    // check session id in cookies
-    session_id($_COOKIE['sid']);
-}
-session_start();
-
 try {
-    $db = Okarabudka\AuthModule\DatabaseConfig::fromEnvironment()->createPdo();
-    $ajaxRequest = new Okarabudka\AuthModule\Http\AuthorizationAjaxRequest($_REQUEST, $db);
-    $ajaxRequest->showResponse();
+    $users = new UserRepository(DatabaseConfig::fromEnvironment()->createPdo());
+    $controller = new AuthController(new AuthService($users, new LegacyPasswordHasher()), Session::start());
+    $response = $controller->handle(Request::fromGlobals());
 } catch (Throwable $e) {
     error_log((string) $e);
-    http_response_code(500);
-    header('Content-Type: application/json; charset=UTF-8');
-    echo json_encode(['status' => 'err', 'code' => 'main', 'message' => 'Internal error, please try again later.']);
+    $response = JsonResponse::error('main', 'Internal error, please try again later.', 500);
 }
+
+$response->send();
