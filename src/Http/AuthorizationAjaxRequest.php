@@ -12,6 +12,14 @@ use Okarabudka\AuthModule\User;
 
 class AuthorizationAjaxRequest extends AjaxRequest
 {
+    private \PDO $db;
+
+    public function __construct(array $request, \PDO $db)
+    {
+        $this->db = $db;
+        parent::__construct($request);
+    }
+
     public $actions = array(
         "login" => "login",
         "logout" => "logout",
@@ -43,7 +51,7 @@ class AuthorizationAjaxRequest extends AjaxRequest
             return;
         }
 
-        $user = new User();
+        $user = new User($this->db);
         $auth_result = $user->authorize($username, $password, $remember);
 
         if (!$auth_result) {
@@ -68,7 +76,7 @@ class AuthorizationAjaxRequest extends AjaxRequest
 
         setcookie("sid", "");
 
-        $user = new User();
+        $user = new User($this->db);
         $user->logout();
 
         $this->setResponse("redirect", ".");
@@ -111,7 +119,7 @@ class AuthorizationAjaxRequest extends AjaxRequest
             return;
         }
 
-        $user = new User();
+        $user = new User($this->db);
 
         try {
             $new_user_id = $user->create($username, $password1);
