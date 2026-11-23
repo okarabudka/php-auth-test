@@ -11,3 +11,5 @@ gen
 .idea/
 .env
 /vendor
+.phpunit.cache/
+.php-cs-fixer.cache
