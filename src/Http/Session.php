@@ -8,6 +8,7 @@ final class Session
 {
     private const string NAME = 'auth_session';
     private const string USER_ID = 'user_id';
+    private const string CSRF_TOKEN = 'csrf_token';
 
     /**
      * @param bool $secure send the cookie over HTTPS only; set when the request came in over HTTPS
@@ -36,8 +37,9 @@ final class Session
 
     public function logIn(int $userId): void
     {
-        // A new id on every privilege change: an id seen before login is worthless afterwards.
+        // A new id and CSRF token on every privilege change: values seen before login are worthless afterwards.
         $this->regenerateId();
+        unset($_SESSION[self::CSRF_TOKEN]);
         $_SESSION[self::USER_ID] = $userId;
     }
 
@@ -45,6 +47,27 @@ final class Session
     {
         $_SESSION = [];
         $this->regenerateId();
+    }
+
+    /**
+     * Synchronizer token: one random value per session, embedded in every form and sent back with each POST.
+     */
+    public function csrfToken(): string
+    {
+        $token = $_SESSION[self::CSRF_TOKEN] ?? null;
+        if (!is_string($token)) {
+            $token = bin2hex(random_bytes(32));
+            $_SESSION[self::CSRF_TOKEN] = $token;
+        }
+
+        return $token;
+    }
+
+    public function isValidCsrfToken(string $token): bool
+    {
+        $expected = $_SESSION[self::CSRF_TOKEN] ?? null;
+
+        return is_string($expected) && $token !== '' && hash_equals($expected, $token);
     }
 
     private function regenerateId(): void
