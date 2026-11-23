@@ -11,7 +11,10 @@ use Okarabudka\AuthModule\Http\Request;
 use Okarabudka\AuthModule\Http\Session;
 use Okarabudka\AuthModule\Password\Argon2idPasswordHasher;
 use Okarabudka\AuthModule\Password\LegacyPasswordHasher;
+use Okarabudka\AuthModule\Tests\FrozenClock;
 use Okarabudka\AuthModule\Tests\TestDatabase;
+use Okarabudka\AuthModule\Throttle\LoginAttemptRepository;
+use Okarabudka\AuthModule\Throttle\LoginThrottle;
 use Okarabudka\AuthModule\UserRepository;
 use Okarabudka\AuthModule\Validation\InputValidator;
 use PHPUnit\Framework\TestCase;
@@ -24,11 +27,13 @@ final class AuthControllerTest extends TestCase
     protected function setUp(): void
     {
         $_SESSION = [];
+        $db = TestDatabase::create();
         $this->session = new Session();
         $this->controller = new AuthController(
-            new AuthService(new UserRepository(TestDatabase::create()), new Argon2idPasswordHasher(), new LegacyPasswordHasher()),
+            new AuthService(new UserRepository($db), new Argon2idPasswordHasher(), new LegacyPasswordHasher()),
             $this->session,
             new InputValidator(),
+            new LoginThrottle(new LoginAttemptRepository($db), new FrozenClock()),
         );
     }
 
@@ -83,6 +88,21 @@ final class AuthControllerTest extends TestCase
 
         self::assertSame(401, $wrongPassword->status);
         self::assertEquals($wrongPassword, $unknownUser);
+        self::assertNull($this->session->userId());
+    }
+
+    public function testRepeatedFailuresLockTheLoginEvenForTheRightPassword(): void
+    {
+        $this->register('alice', 'secret-password');
+        $_SESSION = [];
+        for ($i = 0; $i < LoginThrottle::MAX_FAILURES; ++$i) {
+            $this->post(['act' => 'login', 'username' => 'alice', 'password' => 'wrong-password']);
+        }
+
+        $response = $this->post(['act' => 'login', 'username' => 'alice', 'password' => 'secret-password']);
+
+        self::assertSame(429, $response->status);
+        self::assertSame(['Retry-After' => (string) LoginThrottle::WINDOW_SECONDS], $response->headers);
         self::assertNull($this->session->userId());
     }
 
@@ -159,7 +179,9 @@ final class AuthControllerTest extends TestCase
      */
     private function post(array $params): JsonResponse
     {
-        return $this->controller->handle(new Request('POST', $params + ['csrf_token' => $this->session->csrfToken()]));
+        $params += ['csrf_token' => $this->session->csrfToken()];
+
+        return $this->controller->handle(new Request('POST', $params, clientIp: '203.0.113.7'));
     }
 
     /**
