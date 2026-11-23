@@ -25,7 +25,18 @@ final class UserRepositoryTest extends TestCase
         self::assertNotNull($found);
         self::assertSame($added->id, $found->id);
         self::assertSame('hash', $found->passwordHash);
-        self::assertSame('salt', $found->salt);
+        self::assertSame('salt', $found->legacySalt);
+    }
+
+    public function testUpdatingTheHashClearsTheLegacySalt(): void
+    {
+        $user = $this->users->add('alice', 'legacy-hash', 'salt');
+
+        $this->users->updatePasswordHash($user->id, 'modern-hash');
+
+        $found = $this->users->findByUsername('alice');
+        self::assertSame('modern-hash', $found?->passwordHash);
+        self::assertNull($found->legacySalt);
     }
 
     public function testReturnsNullForAnUnknownUsername(): void

@@ -28,12 +28,12 @@ final readonly class UserRepository
      *
      * @throws UsernameTaken
      */
-    public function add(string $username, string $passwordHash, string $salt): User
+    public function add(string $username, string $passwordHash, ?string $legacySalt = null): User
     {
         try {
             $this->db
                 ->prepare('INSERT INTO users (username, password, salt) VALUES (:username, :password, :salt)')
-                ->execute(['username' => $username, 'password' => $passwordHash, 'salt' => $salt]);
+                ->execute(['username' => $username, 'password' => $passwordHash, 'salt' => $legacySalt]);
         } catch (PDOException $e) {
             if ($e->getCode() === self::SQLSTATE_INTEGRITY_VIOLATION) {
                 throw new UsernameTaken($username, $e);
@@ -41,7 +41,17 @@ final readonly class UserRepository
             throw $e;
         }
 
-        return new User((int) $this->db->lastInsertId(), $username, $passwordHash, $salt);
+        return new User((int) $this->db->lastInsertId(), $username, $passwordHash, $legacySalt);
+    }
+
+    /**
+     * Clears the legacy salt unless one is given, so a migrated user never falls back to the 2017 scheme.
+     */
+    public function updatePasswordHash(int $userId, string $passwordHash, ?string $legacySalt = null): void
+    {
+        $this->db
+            ->prepare('UPDATE users SET password = :password, salt = :salt WHERE id = :id')
+            ->execute(['password' => $passwordHash, 'salt' => $legacySalt, 'id' => $userId]);
     }
 
     /**
@@ -50,7 +60,7 @@ final readonly class UserRepository
     private static function hydrate(array $row): User
     {
         ['id' => $id, 'username' => $username, 'password' => $password, 'salt' => $salt] = $row;
-        if (!is_numeric($id) || !is_string($username) || !is_string($password) || !is_string($salt)) {
+        if (!is_numeric($id) || !is_string($username) || !is_string($password) || !($salt === null || is_string($salt))) {
             throw new UnexpectedValueException('Unexpected row shape in table users.');
         }
 

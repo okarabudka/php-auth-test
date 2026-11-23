@@ -6,6 +6,7 @@ namespace Okarabudka\AuthModule\Tests;
 
 use Okarabudka\AuthModule\AuthService;
 use Okarabudka\AuthModule\Password\LegacyPasswordHasher;
+use Okarabudka\AuthModule\Password\PasswordHasher;
 use Okarabudka\AuthModule\UsernameTaken;
 use Okarabudka\AuthModule\UserRepository;
 use PHPUnit\Framework\TestCase;
@@ -16,7 +17,7 @@ final class AuthServiceTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->auth = new AuthService(new UserRepository(TestDatabase::create()), new LegacyPasswordHasher());
+        $this->auth = new AuthService(new UserRepository(TestDatabase::create()), new PasswordHasher(), new LegacyPasswordHasher());
     }
 
     public function testRegisteredUserCanAuthenticate(): void
