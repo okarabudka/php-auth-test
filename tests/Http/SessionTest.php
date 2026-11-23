@@ -25,10 +25,11 @@ final class SessionTest extends TestCase
     {
         $idBeforeLogin = session_id();
 
-        (new Session())->logIn(42);
+        (new Session())->logIn(42, 'alice');
 
         self::assertNotSame($idBeforeLogin, session_id());
         self::assertSame(42, (new Session())->userId());
+        self::assertSame('alice', (new Session())->username());
     }
 
     public function testCsrfTokenIsStableWithinASessionAndRotatedOnLogin(): void
@@ -41,7 +42,7 @@ final class SessionTest extends TestCase
         self::assertFalse($session->isValidCsrfToken(''));
         self::assertFalse($session->isValidCsrfToken('forged'));
 
-        $session->logIn(42);
+        $session->logIn(42, 'alice');
 
         self::assertFalse($session->isValidCsrfToken($token));
         self::assertNotSame($token, $session->csrfToken());
@@ -50,7 +51,7 @@ final class SessionTest extends TestCase
     public function testLogoutClearsTheSessionAndIssuesANewId(): void
     {
         $session = new Session();
-        $session->logIn(42);
+        $session->logIn(42, 'alice');
         $_SESSION['other'] = 'data';
         $idWhileLoggedIn = session_id();
 
