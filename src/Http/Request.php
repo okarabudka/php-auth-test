@@ -15,6 +15,7 @@ final readonly class Request
         public string $method,
         private array $params,
         private string $csrfHeader = '',
+        public string $clientIp = '',
     ) {}
 
     public static function fromGlobals(): self
@@ -22,8 +23,15 @@ final readonly class Request
         $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
         $csrfHeader = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+        // REMOTE_ADDR only: X-Forwarded-For is client-controlled unless a trusted proxy sets it.
+        $clientIp = $_SERVER['REMOTE_ADDR'] ?? '';
 
-        return new self(is_string($method) ? $method : 'GET', $_POST, is_string($csrfHeader) ? $csrfHeader : '');
+        return new self(
+            is_string($method) ? $method : 'GET',
+            $_POST,
+            is_string($csrfHeader) ? $csrfHeader : '',
+            is_string($clientIp) ? $clientIp : '',
+        );
     }
 
     public static function isHttps(): bool

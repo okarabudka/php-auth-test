@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Okarabudka\AuthModule\Http;
 
 use Okarabudka\AuthModule\AuthService;
+use Okarabudka\AuthModule\Throttle\LoginThrottle;
 use Okarabudka\AuthModule\UsernameTaken;
 use Okarabudka\AuthModule\Validation\InputValidator;
 
@@ -14,6 +15,7 @@ final readonly class AuthController
         private AuthService $auth,
         private Session $session,
         private InputValidator $validator,
+        private LoginThrottle $throttle,
     ) {}
 
     public function handle(Request $request): JsonResponse
@@ -43,12 +45,24 @@ final readonly class AuthController
             return JsonResponse::error(422, 'Please check the highlighted fields.', $errors);
         }
 
+        $retryAfter = $this->throttle->retryAfter($username, $request->clientIp);
+        if ($retryAfter > 0) {
+            return JsonResponse::error(
+                429,
+                sprintf('Too many failed attempts. Try again in %d minutes.', (int) ceil($retryAfter / 60)),
+                headers: ['Retry-After' => (string) $retryAfter],
+            );
+        }
+
         $user = $this->auth->authenticate($username, $password);
         if ($user === null) {
+            $this->throttle->registerFailure($username, $request->clientIp);
+
             // One message for unknown user and wrong password, so the response does not reveal which usernames exist.
             return JsonResponse::error(401, 'Invalid username or password.');
         }
 
+        $this->throttle->clear($username, $request->clientIp);
         $this->session->logIn($user->id, $user->username);
 
         return JsonResponse::ok('Signed in.', '/');
