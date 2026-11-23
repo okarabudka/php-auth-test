@@ -6,17 +6,23 @@ namespace Okarabudka\AuthModule\Http;
 
 final class Session
 {
+    private const string NAME = 'auth_session';
     private const string USER_ID = 'user_id';
-    private const string REMEMBER_COOKIE = 'sid';
-    private const int REMEMBER_DAYS = 7;
 
-    public static function start(): self
+    /**
+     * @param bool $secure send the cookie over HTTPS only; set when the request came in over HTTPS
+     */
+    public static function start(bool $secure): self
     {
-        $sid = $_COOKIE[self::REMEMBER_COOKIE] ?? '';
-        if (is_string($sid) && $sid !== '') {
-            session_id($sid);
-        }
-        session_start();
+        session_start([
+            'name' => self::NAME,
+            // Reject session ids the server did not issue, so an attacker cannot plant a known id (fixation).
+            'use_strict_mode' => true,
+            'use_only_cookies' => true,
+            'cookie_httponly' => true,
+            'cookie_samesite' => 'Lax',
+            'cookie_secure' => $secure,
+        ]);
 
         return new self();
     }
@@ -28,22 +34,23 @@ final class Session
         return is_int($userId) ? $userId : null;
     }
 
-    public function logIn(int $userId, bool $remember): void
+    public function logIn(int $userId): void
     {
+        // A new id on every privilege change: an id seen before login is worthless afterwards.
+        $this->regenerateId();
         $_SESSION[self::USER_ID] = $userId;
-
-        if ($remember) {
-            setcookie(self::REMEMBER_COOKIE, (string) session_id(), [
-                'expires' => time() + self::REMEMBER_DAYS * 86400,
-                'path' => '/',
-                'httponly' => true,
-            ]);
-        }
     }
 
     public function logOut(): void
     {
-        unset($_SESSION[self::USER_ID]);
-        setcookie(self::REMEMBER_COOKIE, '', ['expires' => 1, 'path' => '/']);
+        $_SESSION = [];
+        $this->regenerateId();
+    }
+
+    private function regenerateId(): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-$session = Okarabudka\AuthModule\Http\Session::start();
+$session = Okarabudka\AuthModule\Http\Session::start(Okarabudka\AuthModule\Http\Request::isHttps());
 
 ?><!DOCTYPE html>
 <html>

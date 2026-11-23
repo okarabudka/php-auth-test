@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-$session = Okarabudka\AuthModule\Http\Session::start();
+$session = Okarabudka\AuthModule\Http\Session::start(Okarabudka\AuthModule\Http\Request::isHttps());
 
 ?><!DOCTYPE html>
 <html>
@@ -39,9 +39,6 @@ $session = Okarabudka\AuthModule\Http\Session::start();
             <h2 class="form-signin-heading">Please sign in</h2>
             <input name="username" type="text" class="input-block-level" placeholder="Username" autofocus>
             <input name="password" type="password" class="input-block-level" placeholder="Password">
-            <label class="checkbox">
-                <input name="remember-me" type="checkbox" value="remember-me" checked> Remember me
-            </label>
             <input type="hidden" name="act" value="login">
             <button class="btn btn-large btn-primary" type="submit">Sign in</button>
 

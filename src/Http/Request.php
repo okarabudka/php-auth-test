@@ -21,6 +21,13 @@ final readonly class Request
         return new self(is_string($method) ? $method : 'GET', $_POST);
     }
 
+    public static function isHttps(): bool
+    {
+        $https = $_SERVER['HTTPS'] ?? '';
+
+        return is_string($https) && $https !== '' && strtolower($https) !== 'off';
+    }
+
     public function string(string $name): string
     {
         $value = $this->params[$name] ?? '';
