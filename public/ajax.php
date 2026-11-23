@@ -16,7 +16,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 try {
     $users = new UserRepository(DatabaseConfig::fromEnvironment()->createPdo());
-    $controller = new AuthController(new AuthService($users, new PasswordHasher(), new LegacyPasswordHasher()), Session::start());
+    $controller = new AuthController(new AuthService($users, new PasswordHasher(), new LegacyPasswordHasher()), Session::start(Request::isHttps()));
     $response = $controller->handle(Request::fromGlobals());
 } catch (Throwable $e) {
     error_log((string) $e);

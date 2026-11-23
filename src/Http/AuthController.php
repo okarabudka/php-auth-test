@@ -45,7 +45,7 @@ final readonly class AuthController
             return JsonResponse::error('password', 'Invalid username or password');
         }
 
-        $this->session->logIn($user->id, $request->string('remember-me') !== '');
+        $this->session->logIn($user->id);
 
         return JsonResponse::ok(sprintf('Hello, %s! Access granted.', $user->username), '/');
     }
@@ -82,7 +82,7 @@ final readonly class AuthController
             return JsonResponse::error('username', 'User exists: ' . $username);
         }
 
-        $this->session->logIn($user->id, false);
+        $this->session->logIn($user->id);
 
         return JsonResponse::ok(sprintf('Hello, %s! Thank you for registration.', $user->username), '/');
     }
