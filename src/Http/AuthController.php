@@ -19,6 +19,9 @@ final readonly class AuthController
         if ($request->method !== 'POST') {
             return JsonResponse::error('main', 'Method Not Allowed', 405, ['Allow' => 'POST']);
         }
+        if (!$this->session->isValidCsrfToken($request->csrfToken())) {
+            return JsonResponse::error('main', 'Your session has expired. Please reload the page and try again.', 403);
+        }
 
         return match ($request->string('act')) {
             'login' => $this->login($request),

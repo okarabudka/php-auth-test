@@ -26,6 +26,7 @@ $session = Okarabudka\AuthModule\Http\Session::start(Okarabudka\AuthModule\Http\
 
         <form class="ajax" method="post" action="./ajax.php">
             <input type="hidden" name="act" value="logout">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($session->csrfToken()) ?>">
             <div class="form-actions">
                 <button class="btn btn-large btn-primary" type="submit">Logout</button>
             </div>
@@ -40,6 +41,7 @@ $session = Okarabudka\AuthModule\Http\Session::start(Okarabudka\AuthModule\Http\
             <input name="username" type="text" class="input-block-level" placeholder="Username" autofocus>
             <input name="password" type="password" class="input-block-level" placeholder="Password">
             <input type="hidden" name="act" value="login">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($session->csrfToken()) ?>">
             <button class="btn btn-large btn-primary" type="submit">Sign in</button>
 
             <div class="alert alert-info" style="margin-top:15px;">

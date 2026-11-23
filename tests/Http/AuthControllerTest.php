@@ -73,7 +73,32 @@ final class AuthControllerTest extends TestCase
 
     public function testUnknownActionIsABadRequest(): void
     {
-        self::assertSame(400, $this->controller->handle(new Request('POST', ['act' => 'drop']))->status);
+        $request = new Request('POST', ['act' => 'drop', 'csrf_token' => $this->session->csrfToken()]);
+
+        self::assertSame(400, $this->controller->handle($request)->status);
+    }
+
+    public function testPostWithoutCsrfTokenIsForbidden(): void
+    {
+        $response = $this->controller->handle(new Request('POST', ['act' => 'login', 'username' => 'a', 'password' => 'b']));
+
+        self::assertSame(403, $response->status);
+        self::assertNull($this->session->userId());
+    }
+
+    public function testPostWithAForeignCsrfTokenIsForbidden(): void
+    {
+        $this->session->csrfToken();
+        $request = new Request('POST', ['act' => 'logout'], str_repeat('a', 64));
+
+        self::assertSame(403, $this->controller->handle($request)->status);
+    }
+
+    public function testCsrfTokenIsAcceptedFromTheHeader(): void
+    {
+        $request = new Request('POST', ['act' => 'logout'], $this->session->csrfToken());
+
+        self::assertSame(200, $this->controller->handle($request)->status);
     }
 
     /**
@@ -83,6 +108,6 @@ final class AuthControllerTest extends TestCase
      */
     private function post(array $params): array
     {
-        return $this->controller->handle(new Request('POST', $params))->body;
+        return $this->controller->handle(new Request('POST', $params + ['csrf_token' => $this->session->csrfToken()]))->body;
     }
 }
