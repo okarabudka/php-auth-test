@@ -168,10 +168,9 @@ Known limits of this example:
 
 ## Screenshots
 
-Screenshots will be added later:
-
-- `docs/screenshots/login.png`: the sign-in page
-- `docs/screenshots/register.png`: the registration page with validation errors
+| Sign in with the demo user | Validation errors (markup is shown as text) | Signed in, hash migrated to Argon2id |
+|---|---|---|
+| ![Sign in](docs/screenshots/login.png) | ![Registration errors](docs/screenshots/register.png) | ![Welcome page](docs/screenshots/welcome.png) |
 
 ## Testing
 
