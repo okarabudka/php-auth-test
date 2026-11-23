@@ -9,6 +9,7 @@ use Okarabudka\AuthModule\Http\AuthController;
 use Okarabudka\AuthModule\Http\Request;
 use Okarabudka\AuthModule\Http\Session;
 use Okarabudka\AuthModule\Password\LegacyPasswordHasher;
+use Okarabudka\AuthModule\Password\PasswordHasher;
 use Okarabudka\AuthModule\Tests\TestDatabase;
 use Okarabudka\AuthModule\UserRepository;
 use PHPUnit\Framework\TestCase;
@@ -23,7 +24,7 @@ final class AuthControllerTest extends TestCase
         $_SESSION = [];
         $this->session = new Session();
         $this->controller = new AuthController(
-            new AuthService(new UserRepository(TestDatabase::create()), new LegacyPasswordHasher()),
+            new AuthService(new UserRepository(TestDatabase::create()), new PasswordHasher(), new LegacyPasswordHasher()),
             $this->session,
         );
     }
