@@ -15,7 +15,7 @@ services:
         condition: service_healthy
 
   db:
-    image: mariadb:11.4
+    image: mariadb:13.1
     ports:
       - "${DB_PORT:-3307}:3306"
     volumes:
